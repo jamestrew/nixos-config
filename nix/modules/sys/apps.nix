@@ -117,19 +117,14 @@ in
       emmylua-ls
       emmylua-check
       inputs.llm-agents.packages.${system}.claude-code
-      inputs.llm-agents.packages.${system}.claude-agent-acp
-      inputs.llm-agents.packages.${system}.copilot-cli
-      inputs.llm-agents.packages.${system}.gemini-cli
       inputs.llm-agents.packages.${system}.codex
       inputs.llm-agents.packages.${system}.codex-acp
       inputs.llm-agents.packages.${system}.chatgpt
-      inputs.llm-agents.packages.${system}.opencode2
+      inputs.llm-agents.packages.${system}.grok-bot
       inputs.llm-agents.packages.${system}.pi
       inputs.llm-agents.packages.${system}.rtk
       inputs.llm-agents.packages.${system}.copilot-language-server
       inputs.llm-agents.packages.${system}.agent-browser
-      inputs.llm-agents.packages.${system}.hunk
-      inputs.llm-agents.packages.${system}.codegraph
       handyWrapped
       whisper-cpp
       bash-language-server

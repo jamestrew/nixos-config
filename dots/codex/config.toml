@@ -422,7 +422,7 @@ source_type = "local"
 source = "/home/jt/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
 
 [desktop]
-conversationDetailMode = "STEPS_COMMANDS"
+conversationDetailMode = "STEPS_PROSE"
 ambient-suggestions-enabled = true
 preventSleepWhileRunning = true
 show-context-window-usage = true

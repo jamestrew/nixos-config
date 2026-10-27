@@ -19,6 +19,9 @@
     "openai-codex/gpt-6.1-sol"
   ],
   "tuiMode": "fullscreen",
+  "terminal": {
+    "hyperlinks": false
+  },
   "fullscreenScrollbar": "always",
   "outputPad": 0,
   "markdown": {

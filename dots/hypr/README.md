@@ -26,15 +26,40 @@
 
 ## Screenshots
 
-Super+Shift+S opens Flameshot's editor with clipboard output. The Hyprland
-startup/shutdown hooks manage NixOS's graphical-session target, which the
-desktop portal requires for capture.
+Super+Shift+S opens Flameshot's editor on the monitor beneath the cursor,
+without a monitor picker, with clipboard output. Home Manager installs
+`flameshot-cursor`: it reads `hyprctl -j cursorpos` and finds the containing
+screen using Qt's logical geometries and screen ordering, not Hyprland monitor
+IDs. The Hyprland startup/shutdown hooks manage NixOS's graphical-session
+target, which the desktop portal requires for capture.
+
+After rebuilding, run `hyprctl reload`. Check the selected Qt index and output
+name without capturing anything:
+
+```bash
+flameshot-cursor --print-screen
+```
+
+Move the cursor to each monitor and press Super+Shift+S: the region editor
+should open directly on that monitor. Escape cancels without copying anything.
+The helper's source and test live in `nix/hosts/main/`. Its build runs
+`flameshot-cursor.test.sh` using Qt's headless platform
+and fake commands; it checks screen ordering, boundaries, negative coordinates,
+fractional scaling, and failure handling without real captures.
 
 Regression check (captures and discards the image, without changing the clipboard):
 
 ```bash
 timeout 10s env QT_QPA_PLATFORM=wayland flameshot full --raw > /dev/null
 ```
+
+Flameshot v14 can bypass its monitor picker with
+`env QT_QPA_PLATFORM=wayland flameshot screen --number <index> --edit --clipboard`.
+Despite the CLI help, omitting `--number` does not select the cursor's monitor:
+the [v14 CLI implementation](https://github.com/flameshot-org/flameshot/blob/v14.0.0/src/main.cpp#L527-L549)
+only preselects an explicit index. On Wayland, `captureActiveMonitor` is rejected;
+an explicit index bypasses the picker in the
+[screen grabber](https://github.com/flameshot-org/flameshot/blob/v14.0.0/src/utils/screengrabber.cpp#L144-L256).
 
 ## Automatic suspend
 

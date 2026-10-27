@@ -13,6 +13,33 @@ let
   link = config.lib.file.mkOutOfStoreSymlink;
   dots = "${config.home.homeDirectory}/nixos-config/dots";
 
+  flameshot-cursor =
+    pkgs.runCommandCC "flameshot-cursor"
+      {
+        nativeBuildInputs = [
+          pkgs.pkg-config
+          pkgs.qt6.wrapQtAppsHook
+        ];
+        buildInputs = [
+          pkgs.qt6.qtbase
+          pkgs.qt6.qtwayland
+        ];
+      }
+      ''
+        mkdir -p "$out/bin"
+        $CXX -std=c++17 -Wall -Wextra ${./flameshot-cursor.cpp} \
+          -o "$out/bin/flameshot-cursor" $(pkg-config --cflags --libs Qt6Gui)
+        bash ${./flameshot-cursor.test.sh} "$out/bin/flameshot-cursor"
+        wrapQtApp "$out/bin/flameshot-cursor" \
+          --set-default QT_QPA_PLATFORM wayland \
+          --prefix PATH : ${
+            pkgs.lib.makeBinPath [
+              pkgs.hyprland
+              config.services.flameshot.package
+            ]
+          }
+      '';
+
   # Geo-scheduled blue-light filter. Toggles hyprsunset between night (warm/dim)
   # and day (neutral) based on the sun's position via `sunwait poll`. Uses the
   # hardware CTM path (hyprsunset) instead of sunsetr, whose repeated blocking
@@ -88,6 +115,7 @@ in
   # environment.
   home.packages = [
     bluelight-auto
+    flameshot-cursor
 
     # # Adds the 'hello' command to your environment. It prints a friendly
     # # "Hello, world!" when run.

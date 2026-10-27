@@ -132,7 +132,7 @@ bind_exec(main_mod, "Return", "ghostty")
 bind_exec(main_mod, "B", "brave --disable-features=WaylandWpColorManagerV1")
 
 -- Screenshots
-bind_exec(main_mod .. " + SHIFT", "S", "env QT_QPA_PLATFORM=wayland flameshot gui --clipboard")
+bind_exec(main_mod .. " + SHIFT", "S", "env QT_QPA_PLATFORM=wayland flameshot-cursor")
 
 -- System controls
 bind_exec(main_mod .. " + SHIFT", "R", "hyprctl reload")

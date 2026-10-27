@@ -73,7 +73,6 @@ hl.animation({ leaf = "global", enabled = true, speed = 2, bezier = "default" })
 
 -- Window rules
 hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
-hl.window_rule({ match = { class = "^(?i)obsidian$" }, workspace = "2 silent" })
 hl.window_rule({ match = { class = "^(?i)discord$" }, workspace = "3 silent" })
 hl.window_rule({ match = { class = "^(?i)com\\.github\\.th_ch\\.youtube_music$" }, workspace = "3 silent" })
 hl.window_rule({ match = { class = "^(?i)qalculate-gtk$" }, float = true, size = { 300, 400 } })
@@ -182,7 +181,6 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("brave --disable-features=WaylandWpColorManagerV1", { workspace = "1 silent" })
   hl.exec_cmd("discord", { workspace = "3 silent" })
   hl.exec_cmd("pear-desktop", { workspace = "3 silent" })
-  hl.exec_cmd("obsidian", { workspace = "2 silent" })
   hl.exec_cmd("wl-paste --watch cliphist store")
 end)
 

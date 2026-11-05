@@ -30,7 +30,6 @@
       hypridle
       hyprpaper
       hyprpicker
-      hyprsunset
       sunsetr
       hyprpolkitagent
 

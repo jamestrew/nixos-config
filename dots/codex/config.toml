@@ -188,27 +188,27 @@ args = ["chrome-devtools-mcp@latest", "--executablePath=/run/current-system/sw/b
 
 [mcp_servers.node_repl]
 args = []
-command = "/nix/store/crps2nssjfy03y13cjx3amb7fqs5cnjq-chatgpt-unwrapped-26.1021.22027/lib/chatgpt/resources/cua_node/bin/node_repl"
+command = "/nix/store/s62hcn9qq9fqv7zsz7r2icy549cwznga-chatgpt-unwrapped-26.1029.61003/lib/chatgpt/resources/cua_node/bin/node_repl"
 env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY"]
 startup_timeout_sec = 120
 
 [mcp_servers.node_repl.env]
 NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
-NODE_REPL_NODE_MODULE_DIRS = "/nix/store/crps2nssjfy03y13cjx3amb7fqs5cnjq-chatgpt-unwrapped-26.1021.22027/lib/chatgpt/resources/cua_node/lib/node_modules"
-NODE_REPL_NODE_PATH = "/nix/store/crps2nssjfy03y13cjx3amb7fqs5cnjq-chatgpt-unwrapped-26.1021.22027/lib/chatgpt/resources/cua_node/bin/node"
-NODE_REPL_TRUSTED_CODE_PATHS = "/home/jt/.codex:/nix/store/crps2nssjfy03y13cjx3amb7fqs5cnjq-chatgpt-unwrapped-26.1021.22027/lib/chatgpt/resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_MODULE_DIRS = "/nix/store/s62hcn9qq9fqv7zsz7r2icy549cwznga-chatgpt-unwrapped-26.1029.61003/lib/chatgpt/resources/cua_node/lib/node_modules"
+NODE_REPL_NODE_PATH = "/nix/store/s62hcn9qq9fqv7zsz7r2icy549cwznga-chatgpt-unwrapped-26.1029.61003/lib/chatgpt/resources/cua_node/bin/node"
+NODE_REPL_TRUSTED_CODE_PATHS = "/home/jt/.codex:/nix/store/s62hcn9qq9fqv7zsz7r2icy549cwznga-chatgpt-unwrapped-26.1029.61003/lib/chatgpt/resources/cua_node/lib/node_modules"
 CODEX_HOME = "/home/jt/.codex"
 BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
 BROWSER_USE_TINYSKY_ENABLED = "1"
 NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = "Control the in-app browser in conjunction with the Browser Plugin."
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = "Control the Chrome browser in conjunction with the Chrome Plugin. Prefer this method of controlling Chrome over alternatives (such as Computer Use) unless the user explicitly mentions an alternative."
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1021.22027"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/jt/.codex/plugins/cache/openai-bundled/browser/26.1021.22027/scripts/browser-service.mjs"}'
-CODEX_CLI_PATH = "/nix/store/crps2nssjfy03y13cjx3amb7fqs5cnjq-chatgpt-unwrapped-26.1021.22027/lib/chatgpt/resources/codex"
+BROWSER_USE_CODEX_APP_VERSION = "26.1029.61003"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/home/jt/.codex/plugins/cache/openai-bundled/browser/26.1029.61003/scripts/browser-service.mjs"}'
+CODEX_CLI_PATH = "/nix/store/s62hcn9qq9fqv7zsz7r2icy549cwznga-chatgpt-unwrapped-26.1029.61003/lib/chatgpt/resources/codex"
 
 [mcp_servers.cua_repl]
-command = "/nix/store/crps2nssjfy03y13cjx3amb7fqs5cnjq-chatgpt-unwrapped-26.1021.22027/lib/chatgpt/.ChatGPT-wrapped"
+command = "/nix/store/s62hcn9qq9fqv7zsz7r2icy549cwznga-chatgpt-unwrapped-26.1029.61003/lib/chatgpt/.ChatGPT-wrapped"
 enabled = false
 
 [tui]
@@ -221,6 +221,7 @@ screen_reader_detection_done = true
 "gpt-5.5" = 4
 "gpt-5.6-sol" = 4
 gpt-6-astra = 4
+"gpt-6.1-sol" = 1
 
 [plugins."gmail@openai-curated"]
 enabled = false
@@ -422,12 +423,12 @@ source_type = "local"
 source = "/home/jt/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
 
 [desktop]
-conversationDetailMode = "STEPS_PROSE"
+conversationDetailMode = "STEPS_COMMANDS"
 ambient-suggestions-enabled = true
 preventSleepWhileRunning = true
 show-context-window-usage = true
 appearanceTheme = "dark"
-followUpQueueMode = "queue"
+migratedFollowUpQueueToSteer = true
 
 [apps.connector_20205bf7d4e99a89d7154bb849718324]
 enabled = false

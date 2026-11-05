@@ -139,8 +139,8 @@ bind(main_mod .. " + SHIFT", "Q", hl.dsp.exit())
 bind_exec(main_mod, "O", "swaync-client --toggle-panel")
 bind_exec(main_mod, "S", "swaync-client --close-all")
 
--- Dictation with post-processing; SIGUSR1 belongs to WebKitGTK on Linux.
-bind_exec(main_mod, "R", "handy --toggle-post-process")
+-- Dictation without post-processing.
+bind_exec(main_mod, "R", "handy --toggle-transcription")
 
 -- Workspace navigation - dynamic per monitor
 for workspace = 1, 9 do

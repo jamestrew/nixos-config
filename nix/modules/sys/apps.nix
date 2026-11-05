@@ -125,6 +125,8 @@ in
       inputs.llm-agents.packages.${system}.rtk
       inputs.llm-agents.packages.${system}.copilot-language-server
       inputs.llm-agents.packages.${system}.agent-browser
+      inputs.llm-agents.packages.${system}.t3code
+      inputs.llm-agents.packages.${system}.t3code-desktop
       handyWrapped
       whisper-cpp
       bash-language-server

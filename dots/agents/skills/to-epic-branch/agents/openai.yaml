@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Epic Branch"
+  short_description: "Plan an epic whose tickets ship on a shared branch"
+policy:
+  allow_implicit_invocation: false

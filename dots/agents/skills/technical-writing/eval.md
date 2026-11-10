@@ -1,8 +1,17 @@
-# No AI slop eval
+# Technical writing checks
 
-Use this after the rewrite. Answer each check with pass or fail. If any check fails, fix the draft before returning it.
+Use this after writing or editing. Check applicable items privately as pass or fail; skip checks outside the document's job. Fix failures before returning the result.
 
-For detect requests, make sure the response names each pattern found with a quoted line and a short fix, without rewriting the draft.
+For detect requests, use only the detection checks at the end.
+
+## Technical layers
+
+1. Does documentation stay in one Diátaxis mode, with other modes split out and linked? Skip this check for PR descriptions, commit messages, and nontechnical prose.
+2. Are instructions direct commands with conditions and warnings before the actions they guard?
+3. Do sentences have clear actors, unambiguous pronouns and modifiers, and enough articles and verbs to prevent misreading?
+4. Are symbols, paths, flags, and commands exact, and is each concept named consistently?
+5. Do headings, links, lists, code formatting, and punctuation follow the technical style rules?
+6. Are counts and tree claims current, with a command to regenerate them?
 
 ## Editing principles
 
@@ -20,7 +29,7 @@ For detect requests, make sure the response names each pattern found with a quot
 
 ## Words to cut
 
-1. Are banned words, filler phrases, often-empty adverbs, and inflated claims removed unless quoted as examples?
+1. Are inflated vocabulary, empty phrases, and empty adverbs removed while preserving exact identifiers, quotations, precise domain terms, and meaningful voice?
 
 ## Patterns to cut
 
@@ -32,7 +41,7 @@ For detect requests, make sure the response names each pattern found with a quot
 6. Are summary-recap endings cut so the piece ends on a concrete point, takeaway, or next action?
 7. Is formatting slop removed: Emoji in headings and bullets, title case headings, decorative bold, inline-header lists, bullets that should be prose, headers over tiny sections?
 8. Are colons sentence case unless grammar, a proper noun, a title, or code requires otherwise?
-9. Are em dashes used sparingly: Usually none in short copy, and only 1-2 in longer drafts when they clearly help?
+9. Are em dashes replaced in technical prose? In nontechnical drafts, are they usually absent from short copy and limited to 1-2 useful instances in longer drafts?
 10. Are chatbot residue, connector colons, rule-of-three groupings, false ranges, stacked hedges, and over-compression fixed?
 
 ## Final read
@@ -40,5 +49,10 @@ For detect requests, make sure the response names each pattern found with a quot
 1. Does the draft avoid robotic symmetry, repeated sentence shapes, and stacked punchy fragments?
 2. Would the writer recognize the edited draft as their own voice?
 3. Would the edited draft sound natural if read to a sharp colleague?
-4. Does the final output include the full edited draft and a short **What changed** section?
-5. For detect requests, does the response name each pattern with a quoted line and a short fix, without rewriting, scoring, or claiming AI authorship?
+4. For edits, does the final output include the full edited draft and a short **What changed** section explaining any reorganization? For new writing, is the requested document returned without an unnecessary change report?
+
+## Detection
+
+1. Does the response name each pattern found with a quoted line and a short fix?
+2. Does it avoid rewriting, scoring, or claiming AI authorship?
+3. Does it offer to edit without performing the edit?

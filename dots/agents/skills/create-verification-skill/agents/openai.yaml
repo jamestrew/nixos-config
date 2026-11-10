@@ -1,0 +1,5 @@
+interface:
+  display_name: "Create Verification Skill"
+  short_description: "Create a project-local skill that verifies real app behavior"
+policy:
+  allow_implicit_invocation: false

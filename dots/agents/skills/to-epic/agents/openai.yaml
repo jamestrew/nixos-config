@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Epic"
+  short_description: "Turn a conversation into a spec epic and child tickets"
+policy:
+  allow_implicit_invocation: false

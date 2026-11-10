@@ -1,0 +1,5 @@
+interface:
+  display_name: "Find Skills"
+  short_description: "Find and install agent skills on request"
+policy:
+  allow_implicit_invocation: false

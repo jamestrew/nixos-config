@@ -1,0 +1,5 @@
+interface:
+  display_name: "Show Me"
+  short_description: "Explain the current topic with focused visual artifacts"
+policy:
+  allow_implicit_invocation: false

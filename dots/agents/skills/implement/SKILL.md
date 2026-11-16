@@ -12,7 +12,9 @@ Resolve `scripts/github_issue_context.py` relative to this file and run it with 
 - `<issue>`: run `python3 <script-path> <issue>`. The script resolves the repository from the `jj` remote, including workspaces without a `.git` directory.
 - `<path/to/plan.md>`: read the file as the implementation plan and continue directly to implementation.
 
-For a GitHub issue, input resolution is complete when you have read the issue, its comments, its parent issue when present, and every issue referenced in its body from the script's dump. Then implement the resolved issue or plan.
+For a GitHub issue, input resolution is complete when you have read the issue, its comments, its parent issue when present, and every issue referenced in its body from the script's dump.
+
+Before editing, record the starting revision and any pre-existing edits so the task's changes can be isolated. Then implement the resolved issue or plan.
 
 Use tdd skill where possible, at pre-agreed seams.
 
@@ -26,7 +28,7 @@ Once the work is green, run the review rounds below, then commit to the current 
 
 Each round, spawn one `general-purpose` subagent:
 
-> Invoke the `thermonuclear-review` skill and apply it to `git diff <base>...HEAD`. Report findings only — do not edit. End with exactly `VERDICT: APPROVE` or `VERDICT: CHANGES REQUESTED`, using the skill's own approval bar to decide.
+> Invoke the `thermonuclear-review` skill and review this task's complete changes against the recorded starting state, including committed, staged, unstaged, and new files. Exclude pre-existing edits; ask if the boundary is unclear. Report findings only — do not edit. End with exactly `VERDICT: APPROVE` or `VERDICT: CHANGES REQUESTED`, using the skill's own approval bar to decide.
 
 The reviewer owns when its review is complete: only its terminal verdict completes a round. Count completed verdicts—not `WaitAgent` timeouts—toward the three-round limit.
 

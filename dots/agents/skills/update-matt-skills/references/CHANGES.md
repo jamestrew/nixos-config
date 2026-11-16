@@ -68,7 +68,8 @@ A fourth decision covers review, and is independent of the three above:
 1. **Frontmatter description and intro** — "on your issue tracker" → GitHub.
 2. **Removed the tracker-doc deferral.** Upstream pointed at the tracker doc's "Wayfinding operations" section for map/ticket/blocking/frontier mechanics, defaulting to local markdown if absent. Replaced with one sentence naming the native relationships: `--parent` to hang a ticket off the map, `--blocked-by` for blocking, assignment to claim.
 3. **Tickets are sub-issues** (`--parent`), identified by issue number — upstream said "child issue" and "the tracker's issue id".
-4. **The frontier-count footgun** — the one substantive addition. `blockedBy.totalCount` (from `gh issue list --json blockedBy`) counts **all** blockers including closed ones; the live gate is the GraphQL field `issueDependenciesSummary.blockedBy`, which counts only open ones. Gating on the wrong one means a ticket whose blockers have all been resolved still looks blocked and **the frontier never advances** — a silent deadlock. This lives in wayfinder rather than `to-tickets` because wayfinder is where frontier queries actually happen; `to-tickets` only creates edges.
+4. **The frontier-count footgun.** `blockedBy.totalCount` (from `gh issue list --json blockedBy`) counts **all** blockers including closed ones; the live gate is the GraphQL field `issueDependenciesSummary.blockedBy`, which counts only open ones. Gating on the wrong one means a ticket whose blockers have all been resolved still looks blocked and **the frontier never advances** — a silent deadlock. This lives in wayfinder rather than `to-tickets` because wayfinder is where frontier queries actually happen; `to-tickets` only creates edges.
+5. **Research dispatch respects the frontier.** Charting dispatches only unblocked, unclaimed research tickets and claims each before starting a subagent. Blocked tickets remain pending. Preserve these checks during upstream merges so charting cannot bypass dependencies or duplicate claimed work.
 
 ## `code-review/SKILL.md` — **REMOVED**
 
@@ -85,11 +86,11 @@ It had been tracker-personalized before removal (setup-skill dependency dropped,
 
 ## `implement/SKILL.md`
 
-Upstream was six lines ending in "Once done, use /code-review to review the work." Rewritten around planning and a phased review loop.
+Upstream was six lines ending in "Once done, use /code-review to review the work." Rewritten around issue-context resolution and a phased review loop.
 
 Kept deliberately terse — anything an agent would do anyway was cut. Five things earn their place:
 
-1. **A fresh planning subagent before editing.** It returns only a repo-backed change map, reuse opportunities, ordered steps, test seams, and unresolved decisions. Every item must map to a requirement; speculative work and implementation are excluded. The main agent verifies the plan rather than treating it as authority. This sequence boundary gets independent legwork without adding a standalone planning skill that no other workflow currently needs.
+1. **Record the starting state before editing.** Review covers the task's committed, staged, unstaged, and new files, excluding pre-existing edits. A committed-only diff misses work because committing happens after review. Preserve this scope and its baseline checkpoint during upstream merges. The current workflow has no mandatory planning subagent; the earlier note describing one was stale.
 
 2. **Never read or invoke `thermonuclear-review` in the main agent**, with a one-line reason. The reason stays because this is the kind of instruction an agent otherwise "helpfully" violates; without it, the implementer reviews its own work against a rubric it just read.
 
@@ -103,6 +104,10 @@ Kept deliberately terse — anything an agent would do anyway was cut. Five thin
 "Report findings only — do not edit" lives inside the subagent prompt rather than as its own rule, so the branch keeps one writer.
 
 **Open gap — spec conformance.** Removing `code-review` removed the only spec-conformance check; `implement` still says "implement the work described in the spec or tickets", but nothing verifies the result against it. If that matters, the cheapest fix is a line in `implement`'s final checks to verify acceptance criteria against the ticket before review. Deliberately not added — it wasn't asked for, and the main agent already holds the spec in context.
+
+## `wizard/template.sh`
+
+`write_env` accepts grep status 1 when filtering leaves no existing lines. Any other grep failure removes the temporary file and returns the error before replacing `.env`. Preserve this distinction and `wizard/tests/test_write_env.py` during upstream merges. A read error must leave existing values intact rather than replacing them with a partial file.
 
 ## `tdd/SKILL.md`
 

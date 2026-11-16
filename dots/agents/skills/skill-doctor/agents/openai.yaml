@@ -1,0 +1,5 @@
+interface:
+  display_name: "Skill Doctor"
+  short_description: "Audit skill health and prompt instructions"
+policy:
+  allow_implicit_invocation: false

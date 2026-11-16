@@ -133,7 +133,8 @@
     {
       "source": "skills/engineering/wizard",
       "destination": "wizard",
-      "status": "tracked"
+      "status": "personalized",
+      "reason": "references/CHANGES.md#wizardtemplatesh"
     },
     {
       "source": "skills/productivity/grill-me",

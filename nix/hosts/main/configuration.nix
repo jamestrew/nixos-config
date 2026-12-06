@@ -34,7 +34,11 @@ in
   video.enable = true;
   gaming.enable = true;
   services.nordvpn.enable = true;
-  services.llama-cpp.enable = true;
+  services.tailscale = {
+    enable = true;
+    extraSetFlags = [ "--operator=jt" ];
+  };
+  services.llama-cpp.enable = false;
   spacemouse = {
     enable = true;
     websocket = {

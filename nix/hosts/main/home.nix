@@ -100,7 +100,6 @@ in
     ".config/wofi".source = ../../../dots/wofi;
     ".config/swaync".source = ../../../dots/swaync;
     ".config/zathura".source = ../../../dots/zathura;
-    ".config/discord/settings.json".source = ../../../dots/discord/settings.json;
     # ".config/qtile".source = link "${dots}/qtile";
     # ".config/picom".source = ../../../dots/picom;
     # ".config/rofi".source = ../../../dots/rofi;

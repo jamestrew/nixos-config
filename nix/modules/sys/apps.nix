@@ -118,11 +118,9 @@ in
       emmylua-check
       inputs.llm-agents.packages.${system}.claude-code
       inputs.llm-agents.packages.${system}.codex
-      inputs.llm-agents.packages.${system}.codex-acp
       inputs.llm-agents.packages.${system}.chatgpt
       inputs.llm-agents.packages.${system}.grok-bot
       inputs.llm-agents.packages.${system}.pi
-      inputs.llm-agents.packages.${system}.rtk
       inputs.llm-agents.packages.${system}.copilot-language-server
       inputs.llm-agents.packages.${system}.agent-browser
       inputs.llm-agents.packages.${system}.t3code

@@ -38,7 +38,10 @@ in
       cleanup = "uninstall";
     };
     brews = [ "openssh" ];
-    casks = [ "handy" ];
+    casks = [
+      "handy"
+      "ampcode/tap/amp@beta"
+    ];
   };
 
   nixpkgs = {

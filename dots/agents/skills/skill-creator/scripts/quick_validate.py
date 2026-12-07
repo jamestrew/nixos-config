@@ -9,6 +9,40 @@ import re
 import yaml
 from pathlib import Path
 
+
+class CodexMetadataLoader(yaml.SafeLoader):
+    pass
+
+
+# Codex uses YAML 1.2 booleans. PyYAML also treats yes/no and on/off as booleans.
+CodexMetadataLoader.add_constructor(
+    'tag:yaml.org,2002:bool',
+    lambda loader, node: {'true': True, 'false': False}.get(
+        node.value.lower(), node.value
+    ),
+)
+
+
+def read_codex_invocation(metadata_path):
+    try:
+        content = metadata_path.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        return True
+
+    metadata = yaml.load(content, Loader=CodexMetadataLoader)
+    if not isinstance(metadata, dict):
+        raise ValueError("expected a YAML mapping")
+
+    policy = metadata.get('policy', {})
+    if not isinstance(policy, dict):
+        raise ValueError("policy must be a mapping")
+
+    allow_implicit = policy.get('allow_implicit_invocation', True)
+    if not isinstance(allow_implicit, bool):
+        raise ValueError("policy.allow_implicit_invocation must be a bool")
+    return allow_implicit
+
+
 def validate_skill(skill_path):
     """Basic validation of a skill"""
     skill_path = Path(skill_path)
@@ -94,6 +128,21 @@ def validate_skill(skill_path):
             return False, f"Compatibility must be a string, got {type(compatibility).__name__}"
         if len(compatibility) > 500:
             return False, f"Compatibility is too long ({len(compatibility)} characters). Maximum is 500 characters."
+
+    metadata_path = skill_path / 'agents' / 'openai.yaml'
+    try:
+        codex_allows_implicit = read_codex_invocation(metadata_path)
+    except (OSError, ValueError, yaml.YAMLError) as e:
+        return False, f"Invalid agents/openai.yaml: {e}"
+
+    claude_allows_implicit = not frontmatter.get('disable-model-invocation', False)
+    if claude_allows_implicit != codex_allows_implicit:
+        return False, (
+            "Invocation settings disagree between SKILL.md and agents/openai.yaml. "
+            "For explicit invocation, set disable-model-invocation: true and "
+            "policy.allow_implicit_invocation: false. For automatic invocation, "
+            "omit both settings or use false and true, respectively."
+        )
 
     return True, "Skill is valid!"
 

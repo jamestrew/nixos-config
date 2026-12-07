@@ -14,7 +14,7 @@ Paths below are relative to this skill's directory. Run `python -m scripts.…` 
 Extract what the conversation already establishes, then resolve the gaps:
 
 - **Purpose:** what the skill enables the agent to do.
-- **Triggers:** user requests and contexts that should invoke it, plus nearby cases that should not.
+- **Invocation:** default new skills to explicit user invocation. Enable automatic invocation when the user asks for it or the skill's purpose requires it. Preserve the invocation mode of existing skills unless the revision changes it. For automatic invocation, identify triggering contexts and nearby cases where the skill should stay inactive.
 - **Output:** deliverables, formats, constraints, and success criteria.
 - **Inputs:** examples, edge cases, dependencies, and required tools.
 - **Evidence:** whether the user wants test runs. Suggest them for verifiable workflows; use human review for subjective quality. Respect requests to work without evaluations.
@@ -28,8 +28,20 @@ When comparing revisions, snapshot the existing skill into `<skill-name>-workspa
 Write `SKILL.md` with YAML frontmatter:
 
 - `name`: the skill identifier.
-- `description`: what it does and the distinct contexts that should trigger it. Put invocation guidance here rather than repeating it in the body.
+- `description`: a short user-facing summary for explicit invocation. For automatic invocation, describe what the skill does and the distinct contexts that should trigger it.
 - `compatibility`: required tools or dependencies, when needed.
+
+For every explicitly invoked skill you draft or revise, set both options below regardless of which harness you are using or where the skill will run.
+
+- For Claude Code, set `disable-model-invocation: true` in the `SKILL.md` frontmatter. [Claude Code skills](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill)
+- For Codex, create or update `agents/openai.yaml` relative to the skill directory and merge this policy into any existing metadata. [Codex skills](https://developers.openai.com/codex/skills)
+
+  ```yaml
+  policy:
+    allow_implicit_invocation: false
+  ```
+
+For automatic invocation, omit the Claude Code flag and omit the Codex policy key or set it to `true`.
 
 Write the body as an executable procedure:
 
@@ -78,10 +90,10 @@ For a requested blind comparison, read [Comparator](agents/comparator.md) and [A
 
 ## 5. Validate and deliver
 
-Run `python scripts/quick_validate.py <skill-path>` and check that referenced resources exist.
+Run `python scripts/quick_validate.py <skill-path>` and check that referenced resources exist. The validator checks that both hosts agree. Verify the resulting mode against the contract.
 
 Return the edited skill's path and a brief change summary. State which evaluations ran or were skipped.
 
-Once the user accepts the skill's behavior, offer description tuning. For trigger evaluation or description optimization, follow [Description optimization](references/description-optimization.md); it requires the `claude` CLI.
+Once the user accepts an automatically invoked skill's behavior, offer description tuning. For trigger evaluation or description optimization, follow [Description optimization](references/description-optimization.md); it requires the `claude` CLI.
 
 If `present_files` is available and the user needs an installable artifact, run `python -m scripts.package_skill <skill-path>` and present the resulting `.skill` file. Stage packaging in a writable directory.

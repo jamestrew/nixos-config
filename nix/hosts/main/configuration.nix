@@ -24,7 +24,7 @@ in
     ../../modules/sys/video.nix
     ../../modules/sys/sops.nix
     ../../modules/sys/spacemouse.nix
-    ../../modules/sys/s1-mini.nix
+    ../../modules/sys/hex.nix
   ];
 
   # my modules
@@ -38,7 +38,7 @@ in
     enable = true;
     extraSetFlags = [ "--operator=jt" ];
   };
-  services.llama-cpp.enable = false;
+  hex.enable = true;
   spacemouse = {
     enable = true;
     websocket = {

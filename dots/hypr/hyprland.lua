@@ -139,8 +139,10 @@ bind(main_mod .. " + SHIFT", "Q", hl.dsp.exit())
 bind_exec(main_mod, "O", "swaync-client --toggle-panel")
 bind_exec(main_mod, "S", "swaync-client --close-all")
 
--- Dictation without post-processing.
-bind_exec(main_mod, "R", "handy --toggle-transcription")
+-- Set to false for Handy, then reload Hyprland.
+local use_hex = true
+local dictation_command = use_hex and "hex start && hex dictation toggle" or "handy --toggle-transcription"
+bind_exec(main_mod, "R", dictation_command)
 
 -- Workspace navigation - dynamic per monitor
 for workspace = 1, 9 do
@@ -173,7 +175,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("sunsetr")
   hl.exec_cmd("eww daemon")
   hl.exec_cmd("eww open bar0 && eww open bar1")
-  hl.exec_cmd("handy")
+  hl.exec_cmd(use_hex and "hex service" or "handy")
 
   hl.exec_cmd("fcitx5")
   hl.exec_cmd("udiskie --tray")

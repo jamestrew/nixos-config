@@ -2,34 +2,15 @@
 
 Researched and trialled 2026-10-16 on the NixOS desktop.
 
+The S1-mini service and Handy integration were retired on 2026-12-10. This note records the earlier setup and tests.
+
 ## Recommendation
 
 Use the publisher's Q4_K_M GGUF on CPU, without a Python/GPU serving stack. For Handy 0.9.8, prefer **llama-server with a tiny dedicated Jinja template** that injects the required system message and non-thinking assistant prefix. Plain `llama-server` requires the client to supply the system role. These are integration recommendations, not machine benchmarks. [Publisher GGUF documentation](https://huggingface.co/superwhisper/s1-mini-GGUF)
 
-## Declarative NixOS service
+## Former NixOS service
 
-`hosts/main/configuration.nix` imports `modules/sys/s1-mini.nix` and enables the native `services.llama-cpp` module. The model is fetched at an immutable revision with a SHA-256 hash, and both weights and `modules/sys/s1-mini.jinja` live in the Nix store. No files in the user's home directory are needed by the server. It starts at boot as `llama-cpp.service`, using the upstream module's dynamic user, sandboxing, and failure restart policy.
-
-The endpoint remains `http://127.0.0.1:18080/v1`, model `s1-mini`; Handy needs no further settings changes. Only loopback is bound, CORS is restricted to localhost, and no firewall port is opened.
-
-Activation requires sudo. Build first while the temporary server remains available, then stop it to release port 18080 and switch:
-
-```sh
-nh os build
-systemctl --user stop s1-mini-trial
-nh os switch
-systemctl status llama-cpp
-curl --fail http://127.0.0.1:18080/health
-```
-
-If switching fails, the temporary server can be restored without sudo using the evaluated declarative command:
-
-```sh
-nix eval --raw .#nixosConfigurations.nixos.config.systemd.services.llama-cpp.serviceConfig.ExecStart \
-  | xargs systemd-run --user --unit=s1-mini-trial --collect
-```
-
-After activation, use `sudo systemctl restart llama-cpp` and `journalctl -u llama-cpp` for operations. The one-off trial scripts were removed after validation; they are not runtime dependencies.
+The former configuration ran `llama-cpp.service` on `127.0.0.1:18080`, serving model `s1-mini` with a pinned model file and Jinja template in the Nix store. Commit `03dfc7f` records the service configuration.
 
 ## Model and actual downloads
 

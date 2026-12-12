@@ -11,6 +11,8 @@
     (sep)
     (ram-widget)
     (sep)
+    (disk-widget)
+    (sep)
     (audio-widget)
     (sep)
     (idle-suspend-widget)
@@ -90,6 +92,18 @@
        :spacing 4
     (label :class "ram-icon" :text "󰉉")
     (label :class "ram-usage" :text "${round(EWW_RAM.used_mem_perc, 1)}%")))
+
+(defpoll root-disk :interval "1m" :initial "{\"percent\": -1, \"available\": \"\"}"
+  "scripts/root-disk.sh")
+
+(defwidget disk-widget []
+  (box :class "disk-widget ${root-disk.percent >= 95 ? 'critical' : root-disk.percent >= 85 ? 'warning' : ''}"
+       :orientation "horizontal"
+       :space-evenly false
+       :spacing 8
+       :tooltip "${root-disk.percent >= 0 ? '/: ${root-disk.available} available' : '/: disk usage unavailable'}"
+    (label :text "󰋊")
+    (label :text "${root-disk.percent >= 0 ? '${root-disk.percent}%' : '--%'}")))
 
 (deflisten audio-info :initial "{\"volume\": 50, \"muted\": false}"
   "scripts/audio.sh")

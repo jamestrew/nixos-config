@@ -168,6 +168,19 @@ $base0F: #be5046;
   font-weight: normal;
 }
 
+.disk-widget {
+  color: $base0C;
+  padding: 0 8px;
+}
+
+.disk-widget.warning {
+  color: $base0A;
+}
+
+.disk-widget.critical {
+  color: $base08;
+}
+
 .audio-widget {
   background-color: transparent;
   color: $base05;

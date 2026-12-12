@@ -87,7 +87,6 @@ in
       inputs.llm-agents.packages.${system}.claude-code
       inputs.llm-agents.packages.${system}.codex
       inputs.llm-agents.packages.${system}.chatgpt
-      inputs.llm-agents.packages.${system}.grok-bot
       inputs.llm-agents.packages.${system}.pi
       inputs.llm-agents.packages.${system}.copilot-language-server
       inputs.llm-agents.packages.${system}.agent-browser

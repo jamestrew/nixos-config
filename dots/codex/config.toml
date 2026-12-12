@@ -228,7 +228,7 @@ screen_reader_detection_done = true
 "gpt-5.5" = 4
 "gpt-5.6-sol" = 4
 gpt-6-astra = 4
-"gpt-6.1-sol" = 2
+"gpt-6.1-sol" = 4
 
 [plugins."gmail@openai-curated"]
 enabled = false
@@ -430,7 +430,7 @@ source_type = "local"
 source = "/home/jt/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
 
 [desktop]
-conversationDetailMode = "STEPS_COMMANDS"
+conversationDetailMode = "STEPS_PROSE"
 ambient-suggestions-enabled = true
 preventSleepWhileRunning = true
 show-context-window-usage = true
@@ -497,4 +497,7 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/jt/.orca/bots/main"]
+trust_level = "trusted"
+
+[projects."/home/jt/projects/folio"]
 trust_level = "trusted"

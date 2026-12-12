@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "packages": [
     "../../projects/pi-bites/packages/ext/index.ts"
   ],
@@ -16,7 +16,8 @@
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-6.2-astra",
     "openai-codex/gpt-6.1-terra",
-    "openai-codex/gpt-6.2-sol"
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.3-astra"
   ],
   "tuiMode": "fullscreen",
   "terminal": {
@@ -36,5 +37,6 @@
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
-  }
+  },
+  "radiusIntroShown": true
 }

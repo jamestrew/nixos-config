@@ -23,6 +23,7 @@
       wl-clipboard
       grim
       swaynotificationcenter
+      quickshell
       eww
 
       # Hypr ecosystem

@@ -106,6 +106,8 @@ in
 
   };
 
+  xdg.configFile."quickshell".source = ../../quickshell;
+
   gtk = {
     enable = true;
     cursorTheme = cursor;

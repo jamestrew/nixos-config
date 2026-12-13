@@ -63,8 +63,9 @@
 
 (defwidget weather-widget []
   (eventbox :class "weather-widget"
-            :onclick "scripts/weather.sh refresh"
-            :tooltip "${weather-data.error ? 'Weather error: ${weather-data.condition} • Click to retry' : '${weather-data.condition} • Click to refresh'}"
+            :onclick "weather=$(scripts/weather.sh refresh) && eww update weather-data=\"$weather\""
+            :onrightclick "xdg-open https://open-meteo.com/en/licence"
+            :tooltip "${weather-data.error ? 'Weather error: ${weather-data.condition} • Left-click to retry' : '${weather-data.condition} • Left-click to refresh'}\nWeather data by Open-Meteo • Right-click for source"
     (box :orientation "horizontal"
          :space-evenly false
          :spacing 4

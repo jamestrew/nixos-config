@@ -17,6 +17,15 @@ PanelWindow {
     color: "#1e222a"
     WlrLayershell.namespace: "quickshell-bar"
 
+    function forecastLine(label, day) {
+        const details = []
+        if (day?.low != null && day.high != null)
+            details.push(day.low + "° to " + day.high + "°C")
+        if (day?.precipitation != null)
+            details.push(day.precipitation + "% peak precip. chance")
+        return details.length ? label + ": " + details.join(" · ") : ""
+    }
+
     Row {
         id: workspaces
         x: 15
@@ -74,10 +83,24 @@ PanelWindow {
                 text: (bar.weather.icon ?? "") + (bar.weather.temp ?? "--") +
                       "°  <font color='#56b6c2'>󰖌" + (bar.weather.humidity ?? "--") +
                       "%</font>  <font color='#98c379'>" + (bar.weather.wind ?? "--") + " km/h</font>"
-                hint: (bar.weather.condition ?? "Weather") + " • Click to refresh"
+                hint: {
+                    const weather = bar.weather
+                    let current = weather.condition ?? "Loading weather…"
+                    if (!weather.error && weather.feels_like != null)
+                        current += " · Feels like " + weather.feels_like + "°C"
+                    return [
+                        current,
+                        bar.forecastLine("Today", weather.forecast?.today),
+                        bar.forecastLine("Tomorrow", weather.forecast?.tomorrow),
+                        "Left-click to refresh • Right-click for Open-Meteo"
+                    ].filter(Boolean).join("\n")
+                }
                 interactive: true
                 ink: "#e5c07b"
-                onClick: bar.stateData.refreshWeather()
+                onClick: right => {
+                    if (right) Quickshell.execDetached(["xdg-open", "https://open-meteo.com/en/licence"])
+                    else bar.stateData.refreshWeather()
+                }
             }
             Divider {}
             Chip { text: "󰍛 " + (bar.stateData.stats.cpu ?? "--") + "%"; ink: "#e06c75" }

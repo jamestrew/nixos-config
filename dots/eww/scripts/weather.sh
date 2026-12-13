@@ -1,149 +1,139 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Weather script for eww - matches qtile CustomWeather widget
-# Usage:
-#   weather.sh              -> fetch current weather data
-#   weather.sh refresh      -> force refresh weather data
+# Shared by the Quickshell and Eww bars. Weather data is from Open-Meteo.
+# https://open-meteo.com/en/licence
+city_file="${XDG_CONFIG_HOME:-$HOME/.config}/eww/weather_city"
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/bar-weather"
+cache_file="$cache_dir/open-meteo.json"
+cache_duration=600
 
-CONFIG_DIR="$HOME/.config/eww"
-CITY_FILE="$CONFIG_DIR/weather_city"
-CACHE_FILE="/tmp/eww_weather_cache"
-CACHE_DURATION=600  # 10 minutes in seconds
+request() {
+  curl --silent --fail --connect-timeout 4 --max-time 10 --get "$@"
+}
 
-get_weather_icon() {
-  case "$1" in
-    "01d") echo " " ;;    # clear sky day
-    "01n") echo " " ;;    # clear sky night
-    "02d") echo " " ;;    # few clouds day
-    "02n") echo " " ;;    # few clouds night
-    "03d") echo " " ;;    # scattered clouds day
-    "03n") echo " " ;;    # scattered clouds night
-    "04d") echo " " ;;    # broken clouds day
-    "04n") echo " " ;;    # broken clouds night
-    "09d") echo " " ;;    # shower rain day
-    "09n") echo " " ;;    # shower rain night
-    "10d") echo " " ;;    # rain day
-    "10n") echo " " ;;    # rain night
-    "11d") echo " " ;;    # thunderstorm day
-    "11n") echo " " ;;    # thunderstorm night
-    "13d") echo "󰒷" ;;     # snow day
-    "13n") echo "󰒷" ;;     # snow night
-    "50d") echo " " ;;    # mist day
-    "50n") echo " " ;;    # mist night
-    *) echo "" ;;         # unknown/error
+weather_error() {
+  jq -cn --arg condition "$1" \
+    '{icon: "", temp: "--", feels_like: "--", humidity: "--", wind: "--", $condition, error: true}'
+}
+
+weather_condition() {
+  local code=$1 is_day=$2 icon condition
+  local clear=" " partly_cloudy=" " fog=" " rain=" " thunderstorm=" "
+  if [[ $is_day == 0 ]]; then
+    clear=" " partly_cloudy=" " fog=" " rain=" " thunderstorm=" "
+  fi
+
+  # WMO weather codes used by Open-Meteo.
+  case "$code" in
+    0) icon=$clear; condition="Clear sky" ;;
+    1) icon=$partly_cloudy; condition="Mainly clear" ;;
+    2) icon=$partly_cloudy; condition="Partly cloudy" ;;
+    3) icon=" "; condition="Overcast" ;;
+    45|48) icon=$fog; condition="Fog" ;;
+    51|53|55) icon=$rain; condition="Drizzle" ;;
+    56|57) icon=$rain; condition="Freezing drizzle" ;;
+    61|63|65) icon=$rain; condition="Rain" ;;
+    66|67) icon=$rain; condition="Freezing rain" ;;
+    71|73|75|77) icon="󰒷"; condition="Snow" ;;
+    80|81|82) icon=$rain; condition="Rain showers" ;;
+    85|86) icon="󰒷"; condition="Snow showers" ;;
+    95|97) icon=$thunderstorm; condition="Thunderstorms" ;;
+    96|99) icon=$thunderstorm; condition="Thunderstorms with hail" ;;
+    *) icon=""; condition="Unknown conditions" ;;
   esac
+  printf '%s\t%s\n' "$icon" "$condition"
 }
 
-get_api_key() {
-  echo "7834197c2338888258f8cb94ae14ef49"  # this is a publicly available key, I don't care leaking it
-}
-
-get_city() {
-  if [ -f "$CITY_FILE" ]; then
-    cat "$CITY_FILE"
-  else
-    echo "Toronto"  # Default city
+save_cache() {
+  local file
+  mkdir -p "$cache_dir" && file=$(mktemp "$cache_dir/.open-meteo.XXXXXX") || return 1
+  if jq -cn --arg query "$query" --argjson latitude "$latitude" --argjson longitude "$longitude" \
+      --argjson fetched_at "$(date +%s)" --argjson weather "$weather" \
+      '{$query, $latitude, $longitude, $fetched_at, $weather}' > "$file" &&
+      mv -f -- "$file" "$cache_file"; then
+    return 0
   fi
+  rm -f -- "$file"
+  return 1
 }
 
-is_cache_valid() {
-  if [ ! -f "$CACHE_FILE" ]; then
-    return 1
+if [[ ${1:-} != "" && ${1:-} != refresh ]]; then
+  echo "Usage: $0 [refresh]" >&2
+  exit 2
+fi
+
+query=
+if [[ -r $city_file ]]; then
+  read -r query < "$city_file" || true
+  query=${query%$'\r'}
+fi
+query=${query:-Toronto,CA}
+
+cached=$(jq -ce --arg query "$query" \
+  'select(.query == $query and ([.latitude, .longitude, .fetched_at] | all(type == "number")) and .weather.error == false)' \
+  "$cache_file" 2>/dev/null) || cached=
+if [[ -n $cached && ${1:-} != refresh ]] &&
+    weather=$(jq -ce --argjson now "$(date +%s)" --argjson duration "$cache_duration" \
+      'select((.fetched_at <= $now) and ($now - .fetched_at < $duration))
+      | .weather | select(.forecast | type == "object")' <<< "$cached"); then
+  printf '%s\n' "$weather"
+  exit 0
+fi
+
+if [[ -n $cached ]]; then
+  coordinates=$(jq -r '[.latitude, .longitude] | @tsv' <<< "$cached")
+else
+  search=()
+  name=$query
+  # Keep OpenWeather's final country code, including city,state,country inputs.
+  if [[ $query =~ ^(.+),[[:space:]]*([A-Za-z]{2})$ ]]; then
+    name=${BASH_REMATCH[1]}
+    search+=(--data-urlencode "countryCode=${BASH_REMATCH[2]^^}")
   fi
-
-  local cache_time
-  cache_time=$(stat -c %Y "$CACHE_FILE" 2>/dev/null || echo 0)
-  local current_time
-  current_time=$(date +%s)
-
-  [ $((current_time - cache_time)) -lt $CACHE_DURATION ]
-}
-
-fetch_weather() {
-  local api_key city
-  api_key=$(get_api_key)
-  city=$(get_city)
-
-  if [ -z "$api_key" ]; then
-    echo '{"icon": "", "temp": "--", "feels_like": "--", "humidity": "--", "wind": "--", "condition": "No API key", "error": true}'
-    return 1
+  if ! locations=$(request "https://geocoding-api.open-meteo.com/v1/search" \
+      --data-urlencode "name=$name" --data-urlencode "count=1" "${search[@]}"); then
+    weather_error "Open-Meteo location lookup unavailable"
+    exit 0
   fi
-
-  local url="https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${api_key}&units=metric"
-  local response
-
-  if ! response=$(curl -s "$url" 2>/dev/null) || [ -z "$response" ]; then
-    echo '{"icon": "", "temp": "--", "feels_like": "--", "humidity": "--", "wind": "--", "condition": "Network error", "error": true}'
-    return 1
+  if ! coordinates=$(jq -er '.results[0] | [.latitude, .longitude] | select(all(type == "number")) | @tsv' \
+      <<< "$locations" 2>/dev/null); then
+    weather_error "Weather location not found"
+    exit 0
   fi
+fi
+IFS=$'\t' read -r latitude longitude <<< "$coordinates"
 
-  # Check if API returned error
-  local error_code
-  error_code=$(echo "$response" | jq -r '.cod // empty' 2>/dev/null)
-
-  if [ "$error_code" != "200" ] && [ -n "$error_code" ]; then
-    local error_msg
-    error_msg=$(echo "$response" | jq -r '.message // "API error"' 2>/dev/null)
-    echo "{\"icon\": \"\", \"temp\": \"--\", \"feels_like\": \"--\", \"humidity\": \"--\", \"wind\": \"--\", \"condition\": \"$error_msg\", \"error\": true}"
-    return 1
-  fi
-
-  # Parse weather data
-  local temp feels_like humidity wind_speed icon_code condition icon
-
-  temp=$(echo "$response" | jq -r '.main.temp // 0' 2>/dev/null | cut -d. -f1)
-  feels_like=$(echo "$response" | jq -r '.main.feels_like // 0' 2>/dev/null | cut -d. -f1)
-  humidity=$(echo "$response" | jq -r '.main.humidity // 0' 2>/dev/null)
-  wind_speed=$(echo "$response" | jq -r '.wind.speed // 0' 2>/dev/null | cut -d. -f1)
-  icon_code=$(echo "$response" | jq -r '.weather[0].icon // "Unknown"' 2>/dev/null)
-  condition=$(echo "$response" | jq -r '.weather[0].description // "Unknown"' 2>/dev/null)
-
-  # Convert wind speed from m/s to km/h
-  wind_speed=$(echo "$wind_speed" | awk '{printf "%.0f", $1 * 3.6}')
-
-  icon=$(get_weather_icon "$icon_code")
-
-  local weather_json
-  weather_json=$(cat <<EOF
-{
-  "icon": "$icon",
-  "temp": "$temp",
-  "feels_like": "$feels_like",
-  "humidity": "$humidity",
-  "wind": "$wind_speed",
-  "condition": "$condition",
-  "error": false
-}
-EOF
-)
-
-echo "$weather_json"
-
-# Cache the result
-echo "$weather_json" > "$CACHE_FILE"
-}
-
-# Show configuration help
-
-case "${1:-}" in
-  "refresh")
-    # Force refresh - remove cache and fetch new data
-    rm -f "$CACHE_FILE"
-    fetch_weather
-    ;;
-  "")
-    # Check cache first, fetch if needed
-    if is_cache_valid; then
-      cat "$CACHE_FILE"
-    else
-      fetch_weather
-    fi
-    ;;
-  *)
-    echo "Usage: $0 [refresh|config]" >&2
-    echo "  No args: get weather data (cached)" >&2
-    echo "  refresh: force refresh weather data" >&2
-    echo "  config:  show configuration help" >&2
-    exit 1
-    ;;
-esac
+if ! forecast=$(request "https://api.open-meteo.com/v1/forecast" \
+    --data-urlencode "latitude=$latitude" --data-urlencode "longitude=$longitude" \
+    --data-urlencode "current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day" \
+    --data-urlencode "daily=temperature_2m_min,temperature_2m_max,precipitation_probability_max" \
+    --data-urlencode "forecast_days=2" --data-urlencode "timezone=auto" \
+    --data-urlencode "temperature_unit=celsius" --data-urlencode "wind_speed_unit=kmh"); then
+  weather_error "Open-Meteo weather unavailable"
+  exit 0
+fi
+if ! current=$(jq -er '.current
+    | [.temperature_2m, .apparent_temperature, .relative_humidity_2m, .wind_speed_10m, .weather_code, .is_day]
+    | select(all(type == "number"))
+    | [ (.[0] | trunc), (.[1] | trunc), (.[2] | round), (.[3] | round), .[4], .[5] ]
+    | @tsv' <<< "$forecast" 2>/dev/null); then
+  weather_error "Open-Meteo returned incomplete weather data"
+  exit 0
+fi
+IFS=$'\t' read -r temp feels_like humidity wind code is_day <<< "$current"
+IFS=$'\t' read -r icon condition <<< "$(weather_condition "$code" "$is_day")"
+weather=$(jq -c --arg icon "$icon" --arg condition "$condition" \
+  --arg temp "$temp" --arg feels_like "$feels_like" --arg humidity "$humidity" --arg wind "$wind" '
+  def daily_number($i):
+    if type == "array" and (.[$i] | type == "number") then .[$i] | round else null end;
+  def day($i): {
+    low: (.temperature_2m_min | daily_number($i)),
+    high: (.temperature_2m_max | daily_number($i)),
+    precipitation: (.precipitation_probability_max | daily_number($i))
+  };
+  {$icon, $temp, $feels_like, $humidity, $wind, $condition, error: false,
+   forecast: (((.daily | objects) // {}) | {today: day(0), tomorrow: day(1)})}
+' <<< "$forecast")
+save_cache 2>/dev/null || true
+printf '%s\n' "$weather"

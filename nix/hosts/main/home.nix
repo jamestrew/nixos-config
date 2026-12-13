@@ -106,7 +106,7 @@ in
 
   };
 
-  xdg.configFile."quickshell".source = ../../quickshell;
+  xdg.configFile."quickshell".source = ../../../dots/quickshell;
 
   gtk = {
     enable = true;

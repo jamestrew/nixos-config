@@ -158,6 +158,7 @@ PanelWindow {
 
     CalendarPanel {
         screen: bar.screen
+        today: bar.stateData.today
         visible: bar.primary && !!bar.stateData.notifications.visible
     }
 }

@@ -96,6 +96,7 @@ in
     #   org.gradle.daemon.idletimeout=3600000
     # '';
     ".config/eww".source = link "${dots}/eww";
+    ".config/quickshell".source = link "${dots}/quickshell";
     ".config/hypr".source = link "${dots}/hypr";
     ".config/wofi".source = ../../../dots/wofi;
     ".config/swaync".source = ../../../dots/swaync;
@@ -105,8 +106,6 @@ in
     # ".config/rofi".source = ../../../dots/rofi;
 
   };
-
-  xdg.configFile."quickshell".source = ../../../dots/quickshell;
 
   gtk = {
     enable = true;

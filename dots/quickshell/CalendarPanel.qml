@@ -5,6 +5,7 @@ import Quickshell.Wayland
 
 PanelWindow {
     id: calendar
+    required property string today
     anchors { top: true; right: true }
     margins { top: 30; right: 10 }
     implicitWidth: 350
@@ -52,10 +53,11 @@ PanelWindow {
             year: calendar.month.getFullYear()
             delegate: Text {
                 required property var model
+                readonly property bool isToday: Qt.formatDateTime(model.date, "yyyy-MM-dd") === calendar.today
                 horizontalAlignment: Text.AlignHCenter
                 text: model.day
-                font.bold: model.today
-                color: model.today ? "#61afef" : model.month === grid.month ? "#abb2bf" : "#727985"
+                font.bold: isToday
+                color: isToday ? "#61afef" : model.month === grid.month ? "#abb2bf" : "#727985"
             }
         }
     }

@@ -17,6 +17,7 @@ ShellRoot {
     property var disk: diskPoll.value
     property bool suspendEnabled: idle.value === true
     property string time: Qt.formatDateTime(clock.date, "ddd MMM dd HH:mm:ss")
+    readonly property string today: Qt.formatDateTime(clock.date, "yyyy-MM-dd")
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
     Poll { id: idle; interval: 1000; command: ["bash", root.idleScript, "status"] }

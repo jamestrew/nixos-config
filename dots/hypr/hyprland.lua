@@ -52,6 +52,11 @@ hl.config({
     allow_tearing = false
   },
 
+  render = {
+    -- Avoid video hitches when Sunsetr updates the display colors.
+    ctm_animation = 0
+  },
+
   animations = {
     enabled = true
   },

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Prototype UI in App"
+  short_description: "Compare in-app UI designs on a GitHub issue. UI decisions only."
+policy:
+  allow_implicit_invocation: false

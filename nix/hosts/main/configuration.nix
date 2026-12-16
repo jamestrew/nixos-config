@@ -17,6 +17,7 @@ in
 
     ../../modules/sys/default.nix
     ../../modules/sys/nixos-common.nix
+    ../../modules/sys/android.nix
     ../../modules/sys/gaming.nix
     ../../modules/sys/qtile.nix
     ../../modules/sys/hyprland.nix
@@ -28,6 +29,7 @@ in
   ];
 
   # my modules
+  android.enable = true;
   qtile.enable = false;
   hyprland.enable = true;
   office.enable = true;
@@ -38,6 +40,29 @@ in
     enable = true;
     extraSetFlags = [ "--operator=jt" ];
   };
+
+  # Tailscale's priority 5210 rule sends its own connections to the main
+  # table, where NordVPN blocks them. Prefer NordLynx's table while it has
+  # a route. An empty table falls through to Tailscale's usual rules.
+  systemd.services.tailscale-nordvpn-routing = {
+    description = "Route Tailscale transport through NordVPN when connected";
+    wantedBy = [ "multi-user.target" ];
+    before = [ "tailscaled.service" ];
+    path = [ pkgs.iproute2 ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      if ! ip -4 rule show pref 5200 | grep -Fq 'fwmark 0x80000/0xff0000 lookup 205'; then
+        ip -4 rule add pref 5200 fwmark 0x80000/0xff0000 lookup 205
+      fi
+    '';
+    preStop = ''
+      ip -4 rule del pref 5200 fwmark 0x80000/0xff0000 lookup 205
+    '';
+  };
+
   hex.enable = true;
   spacemouse = {
     enable = true;

@@ -32,14 +32,20 @@ For example, “Which tasks appear for each person?” can be answered by a visi
 
 ## Publish for review
 
-Commit and push the runnable work. Publish screenshots with the same access as the issue, using durable attachments or commit-pinned repository links. Keep prior rounds reproducible. Publish only the intended changes and sanitized review assets. Write a self-contained review comment on the original issue. Someone with only the issue should be able to check out the work, reproduce the screenshots and pick up the discussion.
+Commit and push the runnable prototype. Keep prior rounds reproducible and review screenshots out of Git. Write a self-contained comment for the original issue so reviewers can run the prototype and reproduce each screenshot.
 
 - **Decision** — the question and a short shared scenario.
 - **Options** — stable names, embedded screenshots at matching steps, what the user does, the result and the tradeoff. Explain timing, focus or gestures that still images miss.
 - **Try it** — linked branch, base revision, immutable commit permalink, setup and launch commands, route or variant selector, reset and a short walkthrough. Identify simulated behavior and review-only controls.
 - **Review status** — summarize any feedback, decisions and changes since the previous screenshots. Identify the current options and what remains open. End with one focused question about the consequential difference.
 
-Verify the pushed revision, image links and posted comment. Return the comment and branch links. If publishing is blocked, preserve the runnable work, images and ready-to-post text and report the missing step. Leave the issue open for asynchronous review.
+Save the comment as `review.md` beside the sanitized PNGs. Place references such as `![Option A on a phone](./a-phone.png)` beside the corresponding options. From that directory, attach each referenced image to the issue comment. GitHub CLI replaces matching local paths with uploaded URLs.
+
+```sh
+gh issue comment "$issue" --repo "$repo" --body-file review.md --attach ./a-phone.png --attach ./b-phone.png --attach ./c-phone.png
+```
+
+Verify the pushed revision and check that every image renders in the posted comment. If the command fails, check for a partial post before retrying. Repair the same comment and preserve successful uploads. If blocked, retain the runnable work, images and comment locally and report the missing step. Return the comment and branch links. Leave the issue open for asynchronous review.
 
 ## If the user approves a design
 

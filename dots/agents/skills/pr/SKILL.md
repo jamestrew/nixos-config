@@ -18,8 +18,10 @@ Use this template for writing the PR body:
 
 ## Evidence
 
-- **Before:** <screenshot/output/failing test run>
-  **After:** <screenshot/output/passing test run>
+<For UI changes, embed screenshots here using the UI changes steps below.>
+
+- **Before** <previous behavior or failing test>
+- **After** <verified behavior or passing test>
 
 ## Merge Danger
 
@@ -157,11 +159,26 @@ You may use one of these, you may use several, it is unlikely you will use all o
 
 ### Evidence
 
-Concrete evidence that the change works. Show a before and after.
+Show what changed and how you verified it. For a regression, name the test and show the failing and passing results.
 
-Screenshots are S-tier - when the environment is set up for it and the change is visual.
+#### UI changes
 
-Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
+Every PR that changes what users see or how they interact must embed screenshots under `## Evidence` in the PR description. Follow these steps when opening a PR or updating an existing one.
+
+1. Capture the changed state in the running app at the verified revision. Reuse verification screenshots when available. For responsive web UI, include desktop and phone views. Pair before and after views at matching sizes when a baseline is available. For a new screen, show the finished state.
+2. Inspect each image for legibility, secrets and personal data. Use safe fixtures and recapture as needed. Publish only the selected images with the same access controls as the PR.
+3. Keep review screenshots out of Git. On GitHub, use native attachments. Save the complete PR description beside the PNGs as `pr.md`. For an existing PR, start from its latest body and preserve unrelated edits. Place references such as `![Phone showing the sharing review](./phone.png)` under Evidence. From that directory, run the applicable command with one `--attach` per image. GitHub CLI replaces matching local paths with uploaded URLs.
+
+   ```sh
+   # New PR
+   gh pr create --repo "$repo" --base "$base" --head "$head" --title "$title" --body-file pr.md --attach ./desktop.png --attach ./phone.png
+
+   # Existing PR
+   gh pr edit "$pr" --repo "$repo" --body-file pr.md --attach ./desktop.png --attach ./phone.png
+   ```
+
+4. Check the published body even if the command fails. A partial upload can still create or update the PR. Keep successful embeds and retry missing images on the same PR. Verify each image renders under Evidence and refresh screenshots when the UI changes.
+5. If capture or native upload is blocked, preserve the local files and report the specific blocker and missing evidence. Leave the screenshot requirement outstanding until the images render in the PR description.
 
 ### Merge Danger
 

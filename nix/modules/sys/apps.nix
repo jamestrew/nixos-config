@@ -134,5 +134,11 @@ in
       kooha
       flameshot
       pear-desktop
+      # Discord returns 40333 for Linux Chromium on some NordVPN servers.
+      (vesktop.overrideAttrs (old: {
+        postFixup = (old.postFixup or "") + ''
+          wrapProgram "$out/bin/vesktop" --add-flags "--user-agent-os windows"
+        '';
+      }))
     ];
 }

@@ -4,6 +4,10 @@
 }:
 {
 
+  xdg.configFile."orbit-gh/config.json".text = builtins.toJSON {
+    privateKeyFile = config.sops.secrets.ORBIT_GH_PRIVATE_KEY.path;
+  };
+
   sops = {
     defaultSopsFile = ../../secrets/secrets.json;
     defaultSopsFormat = "json";
@@ -12,6 +16,7 @@
     secrets = {
       hi = { };
       ANTHROPIC_API_KEY = { };
+      ORBIT_GH_PRIVATE_KEY = { };
     };
   };
 

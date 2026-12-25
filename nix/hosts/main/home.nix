@@ -95,7 +95,6 @@ in
     #   org.gradle.console=verbose
     #   org.gradle.daemon.idletimeout=3600000
     # '';
-    ".config/eww".source = link "${dots}/eww";
     ".config/quickshell".source = link "${dots}/quickshell";
     ".config/hypr".source = link "${dots}/hypr";
     ".config/wofi".source = ../../../dots/wofi;

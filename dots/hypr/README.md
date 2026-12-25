@@ -19,7 +19,6 @@
 
 ### enhancements
 
-- [ ] eww laggy af reacting to workspace changes
 - [ ] more descriptive workspace names?
 - [x] tweak program binds
 - [ ] tweak layout settings

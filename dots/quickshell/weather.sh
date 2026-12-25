@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Shared by the Quickshell and Eww bars. Weather data is from Open-Meteo.
+# Weather data is from Open-Meteo.
 # https://open-meteo.com/en/licence
-city_file="${XDG_CONFIG_HOME:-$HOME/.config}/eww/weather_city"
+city_file="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/weather_city"
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/bar-weather"
 cache_file="$cache_dir/open-meteo.json"
 cache_duration=600

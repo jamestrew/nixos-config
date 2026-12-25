@@ -24,7 +24,6 @@
       grim
       swaynotificationcenter
       quickshell
-      eww
 
       # Hypr ecosystem
       hyprlock

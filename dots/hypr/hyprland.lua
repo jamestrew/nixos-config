@@ -178,13 +178,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("hypridle")
   hl.exec_cmd("hyprpaper")
   hl.exec_cmd("sunsetr")
-  hl.exec_cmd([[
-    config="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell"
-    if command -v qs >/dev/null && [ -r "$config/shell.qml" ]; then
-      exec qs --no-duplicate --path "$config"
-    fi
-    eww daemon && eww open-many bar0 bar1
-  ]])
+  hl.exec_cmd([[qs --no-duplicate --path "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell"]])
   hl.exec_cmd(use_hex and "hex service" or "handy")
 
   hl.exec_cmd("fcitx5")

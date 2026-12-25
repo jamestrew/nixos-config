@@ -7,7 +7,6 @@ import Quickshell.Services.Mpris
 ShellRoot {
     id: root
     readonly property string dots: Quickshell.env("BAR_DOTS") || Quickshell.env("HOME") + "/nixos-config/dots"
-    readonly property string scripts: dots + "/eww/scripts/"
     readonly property string idleScript: dots + "/hypr/idle-suspend.sh"
     readonly property var player: Mpris.players.values.find(p => p.dbusName.startsWith("org.mpris.MediaPlayer2.chromium")) ?? null
     property var stats: ({})
@@ -21,14 +20,14 @@ ShellRoot {
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
     Poll { id: idle; interval: 1000; command: ["bash", root.idleScript, "status"] }
-    Poll { id: diskPoll; interval: 60000; command: ["bash", root.scripts + "root-disk.sh"] }
+    Poll { id: diskPoll; interval: 60000; command: ["bash", Quickshell.shellDir + "/root-disk.sh"] }
     Poll {
         id: weatherPoll
         interval: 600000
-        command: ["bash", root.scripts + "weather.sh"]
+        command: ["bash", Quickshell.shellDir + "/weather.sh"]
     }
     function refreshWeather() {
-        if (!weatherPoll.running) weatherPoll.exec(["bash", scripts + "weather.sh", "refresh"])
+        if (!weatherPoll.running) weatherPoll.exec(["bash", Quickshell.shellDir + "/weather.sh", "refresh"])
     }
     Process {
         command: ["bash", Quickshell.shellDir + "/stats.sh"]
@@ -36,7 +35,7 @@ ShellRoot {
         stdout: SplitParser { onRead: data => root.stats = JSON.parse(data) }
     }
     Process {
-        command: ["bash", root.scripts + "audio.sh"]
+        command: ["bash", Quickshell.shellDir + "/audio.sh"]
         running: true
         stdout: SplitParser { onRead: data => root.audio = JSON.parse(data) }
     }

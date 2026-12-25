@@ -40,8 +40,6 @@
       xsel
       peek
       flameshot
-
-      eww # experimenting with widgets
     ];
 
     environment.variables = {

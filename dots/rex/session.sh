@@ -1,10 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Rex closes the temporary split when this command exits.
 set -euo pipefail
 export PATH="/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin:$PATH"
-client=$1
-directory=$2
-label=${3:-}
+# Client IDs are server-specific. The picker pane belongs to the invoking
+# app on this server, even when the key binding ran on another host.
+client=$(rex block inspect "$REX_BLOCK" --json | jq -er '.block.owner // empty')
+directory=$1
+label=${2:-}
 
 pause_on_error() {
     printf '\nPress Enter to close this pane. '

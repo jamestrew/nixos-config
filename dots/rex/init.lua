@@ -57,34 +57,58 @@ session_action("switch_session", "Switch Session", "session.switch")
 session_action("next_session", "Next Session", "session.next")
 session_action("previous_session", "Previous Session", "session.previous")
 
--- Native switches bypass remember(). If there's only one other session
--- across the connected hosts, we can still toggle immediately after reload.
+-- Client IDs are scoped to a server. Resolve the app on the destination
+-- using session attachments when the binding's ID isn't listed there.
+local function select_session(ctx, server, id)
+  local args = { session_id = id }
+  local clients, err = server.call("client.list")
+  if not clients then error(err) end
+  local attached = {}
+  for _, client in ipairs(clients.clients or {}) do
+    if client.info and client.info.kind == "app" then
+      if client.client_id == ctx.client_id then
+        rex.client.queue("session.select", args)
+        return
+      end
+      for _, session in ipairs(client.session_ids or {}) do
+        if session == id then table.insert(attached, client.client_id) end
+      end
+    end
+  end
+  if #attached ~= 1 then
+    rex.client.queue("session.switch")
+    return
+  end
+  local target = attached[1]
+  local result, err = server.call("client.perform", {
+    client_id = target, action = "session.select", args = args,
+  })
+  if not result then error(err) end
+end
+
 rex.action {
   name = "last_session",
   title = "Switch to Last Session",
   run = function(ctx)
     local previous = remember(ctx)
-    if previous then
-      rex.client.queue("session.select", { session_id = previous })
+    if not previous then
+      rex.client.queue("session.switch")
       return
     end
 
-    local candidates = {}
-    local function collect(server)
+    -- While a remote pane is focused, rex.call can see only that host.
+    -- Look up remote targets explicitly. The home app handles local IDs.
+    for _, label in ipairs(rex.servers()) do
+      local server = rex.server(label)
       local result = server.call("session.list")
       for _, session in ipairs(result and result.sessions or {}) do
-        local id = session.session_id
-        if id ~= ctx.session_id then candidates[id] = true end
+        if session.session_id == previous then
+          select_session(ctx, server, previous)
+          return
+        end
       end
     end
-    collect(rex)
-    for _, label in ipairs(rex.servers()) do
-      collect(rex.server(label))
-    end
-    local target = next(candidates)
-    if target and not next(candidates, target) then
-      rex.client.queue("session.select", { session_id = target })
-    end
+    rex.client.queue("session.select", { session_id = previous })
   end,
 }
 
@@ -96,16 +120,17 @@ rex.bind("ctrl+b>shift+0", "next_session")
 rex.bind("ctrl+b>ctrl+6", "last_session")
 rex.bind("ctrl+b>ctrl+shift+6", "last_session")
 
-local home = os.getenv("HOME")
-local picker = home .. "/.config/rex/session.sh"
-
 local function session_key(key, name, title, directory, label)
   rex.action {
     name = name,
     title = title,
     run = function(ctx)
       remember(ctx)
-      local command = { "/bin/bash", picker, assert(ctx.client_id), home .. directory, label }
+      -- Resolve Bash and HOME on the host running the split.
+      local command = {
+        "bash", "-c", 'source "$HOME/.config/rex/session.sh" "$HOME$1" "$2"',
+        "rex-picker", directory, label or "",
+      }
       local split, err = rex.session.new_split {
         anchor_id = ctx.block_id,
         direction = "vertical",

@@ -116,7 +116,11 @@ in
       enable = true;
       interactiveShellInit = ''
         set fish_greeting
-        ${lib.optionalString (!isDarwin) "ta"}
+        ${lib.optionalString (!isDarwin) ''
+          if not set -q REX_BLOCK
+            ta
+          end
+        ''}
       '';
       functions = {
         gitignore = "curl -sL https://www.gitignore.io/api/$argv";

@@ -46,7 +46,7 @@ in
     };
     brews = [ "openssh" ];
     casks = [
-      "handy"
+      "anomaly-hex"
       "ampcode/tap/amp@beta"
     ];
   };

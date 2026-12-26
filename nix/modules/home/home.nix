@@ -20,9 +20,6 @@ let
   directLinks = {
     ".claude/settings.json" = "${dots}/claude/settings.json";
     ".codex/config.toml" = "${dots}/codex/config.toml";
-  }
-  // lib.optionalAttrs isDarwin {
-    ".config/rex/init.lua" = "${dots}/rex/init.lua";
   };
 in
 {
@@ -33,6 +30,7 @@ in
   home.file = {
     ".config/nvim".source = link "${dots}/nvim";
     ".config/tmux".source = link "${dots}/tmux";
+    ".config/rex".source = link "${dots}/rex";
     ".config/atuin".source = ../../../dots/atuin;
     ".config/starship.toml".source = ../../../dots/starship.toml;
     ".config/yazi".source = ../../../dots/yazi;

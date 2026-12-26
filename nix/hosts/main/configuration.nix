@@ -40,6 +40,7 @@ in
     enable = true;
     extraSetFlags = [ "--operator=jt" ];
   };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 7297 ]; # Rex
 
   # Tailscale's priority 5210 rule sends its own connections to the main
   # table, where NordVPN blocks them. Prefer NordLynx's table while it has

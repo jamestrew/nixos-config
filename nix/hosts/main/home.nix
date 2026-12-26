@@ -42,7 +42,10 @@ let
 
 in
 {
-  services.rex.enable = true;
+  services.rex = {
+    enable = true;
+    extraListen = [ "tailnet://:7297" ];
+  };
   programs.rex.sshGuard = false; # SSH config is managed outside Home Manager.
 
   obsidian.enable = true;

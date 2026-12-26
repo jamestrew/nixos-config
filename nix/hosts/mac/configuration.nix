@@ -12,6 +12,13 @@ in
 
   defaultShell = defaultShell;
 
+  environment.systemPackages = [ (pkgs.callPackage ./rex.nix { }) ];
+
+  fonts.packages = with pkgs; [
+    jetbrains-mono
+    nerd-fonts.jetbrains-mono
+  ];
+
   users.knownUsers = [ "jt" ];
   users.users.jt = {
     uid = 501;

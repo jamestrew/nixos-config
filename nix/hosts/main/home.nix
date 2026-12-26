@@ -42,6 +42,9 @@ let
 
 in
 {
+  services.rex.enable = true;
+  programs.rex.sshGuard = false; # SSH config is managed outside Home Manager.
+
   obsidian.enable = true;
   vscode.enable = true;
 

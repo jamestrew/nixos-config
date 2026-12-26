@@ -28,6 +28,10 @@
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nur = {
       url = "github:nix-community/NUR";
@@ -84,6 +88,7 @@
                   ];
                 };
                 sharedModules = [
+                  inputs.rex.homeManagerModules.default
                   inputs.sops-nix.homeManagerModules.sops
                 ];
                 backupFileExtension = "backup";

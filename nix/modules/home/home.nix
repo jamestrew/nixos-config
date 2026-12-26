@@ -20,6 +20,9 @@ let
   directLinks = {
     ".claude/settings.json" = "${dots}/claude/settings.json";
     ".codex/config.toml" = "${dots}/codex/config.toml";
+  }
+  // lib.optionalAttrs isDarwin {
+    ".config/rex/init.lua" = "${dots}/rex/init.lua";
   };
 in
 {
@@ -115,7 +118,7 @@ in
       enable = true;
       interactiveShellInit = ''
         set fish_greeting
-        ta
+        ${lib.optionalString (!isDarwin) "ta"}
       '';
       functions = {
         gitignore = "curl -sL https://www.gitignore.io/api/$argv";

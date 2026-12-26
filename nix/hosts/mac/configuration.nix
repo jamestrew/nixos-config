@@ -12,6 +12,8 @@ in
 
   defaultShell = defaultShell;
 
+  services.tailscale.enable = true;
+
   environment.systemPackages = [ (pkgs.callPackage ./rex.nix { }) ];
 
   fonts.packages = with pkgs; [
